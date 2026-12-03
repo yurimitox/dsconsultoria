@@ -187,13 +187,20 @@
     }
   }
 
+  // Na versão de arquivo único, as fotos vêm embutidas em window.DS_IMG.
+  const imagemObjetivo = (o) => {
+    const embutida = window.DS_IMG && window.DS_IMG[o.img];
+    const fonte = embutida ? `src="${embutida}"` : `src="/assets/img/${o.img}-700.webp" srcset="/assets/img/${o.img}-700.webp 700w, /assets/img/${o.img}-1200.webp 1200w" sizes="(min-width: 960px) 25vw, (min-width: 560px) 50vw, 100vw"`;
+    return `<img ${fonte} alt="${esc(o.alt)}" loading="lazy" decoding="async" width="700" height="467">`;
+  };
+
   function renderObjetivos() {
     $('[data-objetivos]').innerHTML = OBJETIVOS.map((o, i) => {
       const href = o.preset ? '#simulador' : wa(o.wa);
       const ext = o.preset ? `data-preset="${o.preset}"` : 'target="_blank" rel="noopener"';
       return `
       <article class="obj reveal" style="--d:${i * 0.08}s">
-        <img src="/assets/img/${o.img}-700.webp" srcset="/assets/img/${o.img}-700.webp 700w, /assets/img/${o.img}-1200.webp 1200w" sizes="(min-width: 960px) 25vw, (min-width: 560px) 50vw, 100vw" alt="${esc(o.alt)}" loading="lazy" decoding="async" width="700" height="467">
+        ${imagemObjetivo(o)}
         <span class="obj__num">0${i + 1}</span>
         <span class="obj__ico">${icon(o.icone)}</span>
         <h3>${o.titulo}</h3>
@@ -451,6 +458,13 @@
       }
       const dados = Object.fromEntries(new FormData(form));
       const msg = [`Olá, ${CONTATO.consultor}! Vim pelo site da DS Consultoria Financeira.`, '', `*Nome:* ${dados.nome}`, `*WhatsApp:* ${dados.whatsapp}`, `*Objetivo:* ${dados.objetivo}`, dados.mensagem ? `*Mensagem:* ${dados.mensagem}` : ''].filter(Boolean).join('\n');
+      // Fora do Netlify não há quem receba o formulário: envia direto pelo WhatsApp.
+      if (form.dataset.modo === 'whatsapp') {
+        window.open(wa(msg), '_blank', 'noopener');
+        status.className = 'cform__status is-ok';
+        status.innerHTML = `Abrimos o WhatsApp com a sua mensagem. Se não abriu, <a href="${wa(msg)}" target="_blank" rel="noopener">toque aqui</a>.`;
+        return;
+      }
       const botao = form.querySelector('button[type="submit"]');
       botao.disabled = true;
       try {
