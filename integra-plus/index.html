@@ -1,0 +1,489 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Integra+ InovaTech</title>
+<meta name="claude:search" content="Protótipo do aplicativo Integra+, que ajuda novos funcionários a se integrarem a uma empresa fictícia chamada InovaTech. A peça principal é uma planta baixa interativa vista de cima: ao clicar em uma sala, um painel mostra o setor, suas responsabilidades e quem trabalha ali, com uma rota animada a partir da recepção. Há também telas de boas-vindas, equipe com avatares ilustrados e guia rápido. Parece um app de onboarding ou mapa de escritório.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE work app mock-up, friendly and confident, like a shipped onboarding product
+   IDEA an architect's floor plan of the company, the way a new hire would want it explained
+   PICTURE the floor plan itself: walls, doors, furniture, corridors, a route walking from the entrance
+   COLOUR deep sea navy #0a2540 header, white ground, sky #8fd3ff, signal pink #ff5c8a; each sector has its own floor tint
+   TYPE Hanken Grotesk 300 large + Hanken Grotesk
+   LAYOUT map wide with a sticky info panel at right; below 1000px panel under the map; phone scrolls the plan sideways */
+:root{color-scheme:light dark;--navy:#0a2540;--sky:#8fd3ff;--pink:#ff5c8a;
+--bg:light-dark(#ffffff,#061a2f);--ink:light-dark(#0a2540,#e6f0fa);--mut:light-dark(#4a5d75,#9fb3c8);--line:light-dark(#dde4ec,#1d3a5c);
+--card:light-dark(#ffffff,#0b2440);--soft:light-dark(#f3f6f9,#0a223c);
+--floor:light-dark(#fbf8f2,#0f2a47);--corr:light-dark(#e9e3d5,#0a1f37);--wall:light-dark(#1b2a3a,#cfe0f2);
+--furn:light-dark(#ffffff,#1a3a5e);--fs:light-dark(#8a97a6,#5f7fa3);--chair:light-dark(#cbd4de,#2d4f78);--pill:light-dark(#ffffff,#0b2440)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,[tabindex]:focus-visible,input:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+h1,h2,h3{line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+.wrap{max-width:1240px;margin:0 auto;padding-inline:max(16px,4vw)}
+header{position:sticky;top:0;z-index:20;background:var(--navy);color:#fff;border-bottom:1px solid #ffffff1a}
+.hd{display:flex;align-items:center;gap:18px;min-height:66px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:10px;font-weight:800;font-size:22px;letter-spacing:-.02em;background:none;border:0;padding:0;color:#fff}
+.logo b{color:var(--pink)}
+nav{display:flex;gap:4px;overflow-x:auto;flex:1}
+nav button{background:none;border:0;color:#c8d8ea;padding:10px 14px;border-radius:10px;font-weight:600;white-space:nowrap;min-height:44px}
+nav button:hover{color:#fff;background:#ffffff12}
+nav button[aria-current=page]{color:var(--navy);background:var(--sky)}
+.co{display:flex;align-items:center;gap:8px;font-size:14px;color:#c8d8ea;white-space:nowrap}
+.co i{width:30px;height:30px;border-radius:8px;background:#ffffff14;display:grid;place-items:center;font-style:normal;font-weight:800;color:var(--sky)}
+@media(max-width:760px){.hd{gap:6px;padding-block:8px}nav{order:3;flex-basis:100%}nav button{padding:10px 10px;font-size:15px}.co span{display:none}}
+@media(max-width:600px){.per em{display:none}}
+.view{animation:fade .45s ease both}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.btn{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:12px;padding:12px 18px;font-weight:700;min-height:46px}
+.btn.p{background:var(--pink);color:#fff}.btn.p:hover{filter:brightness(1.07)}
+.btn.g{background:#ffffff14;color:#fff;border:1px solid #ffffff30}
+.btn.s{background:var(--soft);color:var(--ink);border:1px solid var(--line);padding:8px 12px;min-height:40px;font-size:14px}
+.hero{background:var(--navy);color:#fff;padding-block:clamp(28px,5vw,64px)}
+.hgrid{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,4vw,56px);align-items:center}
+.hero h1{font-weight:300;font-size:clamp(34px,4.6vw,54px);margin:10px 0 16px}
+.hero h1 strong{font-weight:700}
+.hello{color:var(--sky);font-weight:600;font-size:18px}
+.hero p{color:#c8d8ea;max-width:46ch;margin:0 0 24px;font-size:17px}
+.facts{display:flex;flex-wrap:wrap;gap:22px;margin-top:30px}
+.facts div{font-size:14px;color:#c8d8ea}.facts b{display:block;font-size:26px;color:#fff;font-weight:700}
+.prev{background:var(--floor);border-radius:20px;padding:10px;border:0;width:100%;display:block;box-shadow:0 0 0 1px #ffffff22;position:relative;text-align:left}
+.prev span{position:absolute;right:16px;bottom:16px;background:var(--pink);color:#fff;font-weight:700;font-size:14px;padding:8px 14px;border-radius:99px}
+.prev:hover span{filter:brightness(1.1)}
+@media(max-width:900px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.band{padding-block:clamp(28px,4vw,56px)}
+.two{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:clamp(20px,3vw,40px)}
+@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.h2{font-size:clamp(26px,3vw,34px);font-weight:700;margin-bottom:6px}
+.sub{color:var(--mut);margin:0 0 20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,2.4vw,26px)}
+.sched{list-style:none;margin:0;padding:0}
+.sched li button{display:grid;grid-template-columns:4.2em 14px minmax(0,1fr) auto;gap:14px;align-items:start;width:100%;text-align:left;background:none;border:0;padding:12px 6px;border-radius:12px}
+.sched li button:hover{background:var(--soft)}
+.sched time{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap;line-height:1.2}
+.sched .dot{width:14px;height:14px;border-radius:50%;margin-top:6px}
+.sched strong{display:block}.sched small{color:var(--mut);font-size:15px}
+.sched em{font-style:normal;font-size:13px;font-weight:700;color:var(--mut);white-space:nowrap;margin-top:4px}
+.prog{height:10px;border-radius:99px;background:var(--soft);overflow:hidden;margin:8px 0 16px;border:1px solid var(--line)}
+.prog i{display:block;height:100%;background:var(--pink);transition:width .5s}
+.chk{display:flex;gap:12px;align-items:center;width:100%;background:none;border:0;padding:10px 4px;text-align:left;border-bottom:1px solid var(--line);min-height:48px}
+.chk:last-child{border-bottom:0}
+.box{width:24px;height:24px;border-radius:7px;border:2px solid var(--fs);display:grid;place-items:center;flex:none;transition:.2s}
+.chk.on .box{background:#21a366;border-color:#21a366;color:#fff}
+.chk.on span{color:var(--mut);text-decoration:line-through}
+.maphead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap;margin-bottom:16px}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:22px;align-items:start}
+@media(max-width:1020px){.mapgrid{grid-template-columns:minmax(0,1fr)}}
+.mapbox{background:var(--floor);border:1px solid var(--line);border-radius:22px;padding:10px;overflow-x:auto}
+.mapbox svg{display:block;width:100%;height:auto;min-width:720px}
+.hint{font-size:14px;color:var(--mut);margin:8px 4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.chip{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:7px 14px 7px 8px;font-size:14px;font-weight:600;min-height:40px}
+.chip i{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;color:#fff}
+.chip[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.chip[aria-pressed=true] i{background:#ffffff33!important}
+.room{cursor:pointer}
+.room .fl{transition:fill .25s}
+.room:hover .fl{filter:brightness(1.04) saturate(1.3)}
+.dim{opacity:.5;transition:opacity .3s}
+.fu{fill:var(--furn);stroke:var(--fs);stroke-width:1.6}
+.ch{fill:var(--chair)}
+.mon{fill:var(--fs)}
+.pl{fill:#4caf6e;stroke:#2f7d49;stroke-width:2}
+.rack{fill:#304760;stroke:#1d2f43;stroke-width:1.5}
+.conv{fill:#8796a8;stroke:#5c6b7c;stroke-width:1.5}
+.mach{fill:#5d7186;stroke:#3a4a5b;stroke-width:2}
+.safe{fill:none;stroke:#f2b705;stroke-width:4;stroke-dasharray:14 8}
+.bp{fill:#2c6db5;stroke:#1d4f87;stroke-width:1.5}
+.sofa{fill:#e8a4b4;stroke:#b8707f;stroke-width:1.5}
+.mat{fill:var(--pink);opacity:.7}
+.box2{fill:#c99a62;stroke:#8f6a3e;stroke-width:1.5}
+.wall{fill:none;stroke:var(--wall);stroke-width:5}
+.door{fill:none;stroke:var(--wall);stroke-width:1.5;stroke-dasharray:4 4;opacity:.7}
+.route{fill:none;stroke:var(--pink);stroke-width:7;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1 15;animation:walk 1s linear infinite}
+@keyframes walk{to{stroke-dashoffset:-16}}
+.pulse{fill:var(--pink);transform-box:fill-box;transform-origin:center;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{from{opacity:.55;transform:scale(1)}to{opacity:0;transform:scale(3.2)}}
+.lbl text{font-weight:700;font-size:21px;fill:var(--ink)}
+.lbl.on text{fill:#fff}
+.small{font-size:16px;fill:var(--mut);font-weight:600}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;position:sticky;top:86px;animation:slide .4s ease both}
+@keyframes slide{from{opacity:0;transform:translateX(16px)}to{opacity:1;transform:none}}
+@media(max-width:1020px){.panel{position:static;animation-name:fade}}
+.ph{background:var(--c);color:#fff;padding:22px 22px 20px;position:relative}
+.ph .ic{width:48px;height:48px;border-radius:14px;background:#ffffff2e;display:grid;place-items:center;margin-bottom:12px}
+.ph h2{font-size:30px}
+.ph small{display:block;opacity:.9;margin-top:6px;font-size:14px;font-weight:500}
+.pb{padding:20px 22px 24px}
+.pb h3{font-size:16px;margin:20px 0 10px}
+.pb p{margin:0}
+.resp{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.resp li{display:flex;gap:10px;align-items:start}
+.resp svg{flex:none;color:var(--c);margin-top:3px}
+.ppl{display:grid;gap:10px}
+.per{display:flex;gap:12px;align-items:center;padding:8px;border-radius:14px;background:var(--soft)}
+.per b{display:block;line-height:1.25}.per small{color:var(--mut);font-size:14px}
+.per em{margin-left:auto;padding-right:4px;font-style:normal;font-size:13px;color:var(--mut);white-space:nowrap}
+.av{border-radius:50%;flex:none;display:block}
+.way{display:flex;gap:10px;background:color-mix(in srgb,var(--c) 12%,var(--card));border-radius:14px;padding:12px 14px;font-size:15px}
+.way svg{flex:none;color:var(--c);margin-top:2px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+input[type=search]{font:inherit;font-size:16px;padding:11px 14px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:46px;width:min(320px,100%)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px;margin-top:20px}
+.emp{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;display:flex;flex-direction:column;gap:12px;text-align:left;animation:fade .4s ease both}
+.emp:hover{border-color:var(--c);box-shadow:0 6px 18px -10px var(--c)}
+.emp .top{display:flex;gap:14px;align-items:center}
+.emp b{display:block;font-size:17px;line-height:1.2}.emp small{color:var(--mut);font-size:14px}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;color:var(--c);background:color-mix(in srgb,var(--c) 13%,transparent);padding:4px 10px;border-radius:99px;align-self:start}
+.empty{color:var(--mut);padding:30px 0}
+.ala{margin-bottom:18px}
+.ala h3{font-size:18px;margin-bottom:8px}
+.where{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.where i{width:12px;height:12px;border-radius:4px}
+.where p{margin:0;font-size:15px;color:var(--mut)}.where b{color:var(--ink);display:block;font-size:16px}
+.who{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.who:first-child{border-top:0}
+.who span{font-weight:600}
+.who div{display:flex;align-items:center;gap:10px;text-align:right;font-size:14px;color:var(--mut)}
+.who div b{color:var(--ink);display:block;font-size:15px}
+.infos{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}
+.info h3{font-size:17px;margin-bottom:6px;display:flex;gap:8px;align-items:center}
+.info h3 svg{color:var(--pink)}
+.info p{margin:0;color:var(--mut);font-size:15px}
+.vals{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.vals span{font-size:13px;font-weight:700;background:var(--soft);border:1px solid var(--line);padding:4px 10px;border-radius:99px}
+details{border-top:1px solid var(--line);padding:12px 0}
+summary{font-weight:700;cursor:pointer;min-height:28px}
+details p{color:var(--mut);margin:8px 0 0}
+footer{background:var(--navy);color:#c8d8ea;font-size:14px;padding-block:22px;margin-top:20px}
+footer .wrap{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.mover{display:none}}
+</style>
+</head>
+<body>
+<div id="root"><p style="padding:24px;font-family:sans-serif">Carregando o Integra+…</p></div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js"></script>
+<script src="https://unpkg.com/htm@3.1.1/dist/htm.umd.js"></script>
+<script>
+{
+const {useState,useEffect,Fragment}=React;
+const html=htm.bind(React.createElement);
+
+/* ---------- ícones ---------- */
+const IC={
+recepcao:'M4 18h16M6 18a6 6 0 0 1 12 0M12 9v3M10 9h4',
+rh:'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M16 5.2a3 3 0 0 1 0 5.6M17.5 14.5A6 6 0 0 1 21 20',
+ti:'M3 5h18v11H3zM8 20h8M12 16v4',
+almox:'M3 8l9-5 9 5v8l-9 5-9-5zM3 8l9 5 9-5M12 13v8',
+producao:'M12 9a3 3 0 1 0 0 6 3 3 0 0 0 0-6zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
+engenharia:'M12 3l-6.5 18M12 3l6.5 18M8 14.5h8M12 3v3',
+financeiro:'M4 20V11M10 20V5M16 20v-6M2 20h20',
+diretoria:'M3 8h18v11H3zM9 8V5h6v3M3 13h18',
+refeitorio:'M7 3v8a2 2 0 0 0 2 2v8M11 3v8M7 7h4M17 3c-2.5 2-2.5 7 0 9v9',
+banheiros:'M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z',
+check:'M5 12.5l4.5 4.5L19 7.5',pin:'M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21zM12 12a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5z',
+clock:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 7v5l3 2',wifi:'M2 9a15 15 0 0 1 20 0M5.5 12.5a10 10 0 0 1 13 0M9 16a5 5 0 0 1 6 0M12 19.5h.01',
+alert:'M12 3l10 18H2zM12 10v4M12 17.5h.01',target:'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18zM12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM12 12h.01',
+star:'M12 3l2.8 5.8 6.2.9-4.5 4.4 1 6.2L12 17.4 6.5 20.3l1-6.2L3 9.7l6.2-.9z',arrow:'M5 12h14M13 6l6 6-6 6',x:'M6 6l12 12M18 6L6 18',
+map:'M9 4L3 6v14l6-2 6 2 6-2V4l-6 2zM9 4v14M15 6v14'};
+const Ico=({n,s=20,w=2})=>html`<svg width=${s} height=${s} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth=${w} strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d=${IC[n]}/></svg>`;
+
+/* ---------- setores (planta: x,y,largura,altura) ---------- */
+const SET=[
+{id:'diretoria',nm:'Diretoria',sh:'Diretoria',c:'#a23b72',ala:'Ala norte',r:[20,20,220,300],l:[130,142],d:[130,320],w:'n',
+ desc:'Define a estratégia e as metas da InovaTech e acompanha os resultados de todas as áreas.',
+ resp:['Definir a estratégia e as metas anuais','Aprovar investimentos e novos projetos','Acompanhar os indicadores de cada setor','Representar a empresa diante de clientes e parceiros'],
+ where:'Canto noroeste do prédio, primeira porta à esquerda no corredor principal. Visitas com hora marcada pela secretária.'},
+{id:'financeiro',nm:'Financeiro',sh:'Financeiro',c:'#1f9d61',ala:'Ala norte',r:[240,20,220,300],l:[350,165],d:[350,320],w:'n',
+ desc:'Cuida do dinheiro da empresa: pagamentos, recebimentos, orçamento e relatórios contábeis.',
+ resp:['Pagar fornecedores e salários','Controlar receitas e despesas','Elaborar e acompanhar o orçamento','Processar reembolsos de despesas'],
+ where:'Ala norte, entre a Diretoria e a TI, de frente para o corredor principal.'},
+{id:'ti',nm:'Tecnologia da Informação',sh:'TI',c:'#2f6fe0',ala:'Ala norte',r:[460,20,180,300],l:[550,150],d:[550,320],w:'n',
+ desc:'Mantém computadores, sistemas, redes e acessos funcionando, e desenvolve soluções internas.',
+ resp:['Liberar login, e-mail e acesso aos sistemas','Entregar e configurar notebooks','Prestar suporte técnico','Cuidar da segurança da informação e dos servidores'],
+ where:'Bem em frente à Recepção: atravesse o corredor principal e a porta estará na sua frente.'},
+{id:'engenharia',nm:'Engenharia',sh:'Engenharia',c:'#6a4fd8',ala:'Ala norte',r:[640,20,180,300],l:[730,145],d:[730,320],w:'n',
+ desc:'Projeta novos produtos, melhora processos e garante a qualidade do que sai da fábrica.',
+ resp:['Desenvolver e documentar projetos','Melhorar os processos produtivos','Controlar a qualidade dos produtos','Apoiar a Produção em problemas técnicos'],
+ where:'Ala norte, última sala antes do corredor lateral que leva à fábrica.'},
+{id:'refeitorio',nm:'Refeitório',sh:'Refeitório',c:'#e08a00',ala:'Ala sul',r:[20,400,240,360],l:[140,580],d:[150,400],w:'s',
+ desc:'Espaço de refeições e convivência. Almoço das 11h30 às 13h30 e café disponível o dia todo.',
+ resp:['Servir café da manhã e almoço','Seguir o cardápio semanal da nutricionista','Atender restrições alimentares cadastradas','Manter o espaço limpo e organizado'],
+ where:'Canto sudoeste: saia da Recepção, vire à esquerda no corredor e siga até o fim.'},
+{id:'banheiros',nm:'Banheiros',sh:'Banheiros',c:'#1aa3c4',ala:'Ala sul',r:[260,400,150,360],l:[335,580],d:[335,400],w:'s',
+ desc:'Banheiros masculino e feminino, com vestiário e box acessível. Limpeza a cada duas horas.',
+ resp:['Higiene e limpeza contínuas','Reposição de papel, sabonete e toalhas','Vestiário com armários para a equipe da fábrica','Box acessível nos dois lados'],
+ where:'Ala sul, entre o Refeitório e a Recepção. Há outro lavabo dentro da Produção.'},
+{id:'recepcao',nm:'Recepção',sh:'Recepção',c:'#e8466c',ala:'Ala sul',r:[410,400,210,360],l:[515,495],d:[515,400],w:'s',
+ desc:'Porta de entrada da InovaTech. Recebe visitantes, fornecedores e novos colaboradores, e é onde você retira o seu crachá.',
+ resp:['Recepcionar visitantes e colaboradores','Emitir crachás e controlar o acesso','Receber correspondências e encomendas','Reservar salas de reunião'],
+ where:'Logo depois da entrada principal, ao sul do prédio. Todas as rotas do mapa começam aqui.'},
+{id:'rh',nm:'Recursos Humanos',sh:'RH',c:'#f0712c',ala:'Ala sul',r:[620,400,200,360],l:[720,600],d:[660,400],w:'s',
+ desc:'Cuida das pessoas: contratação, integração, benefícios, folha de pagamento e desenvolvimento.',
+ resp:['Conduzir a integração de novos funcionários','Administrar benefícios, férias e folha','Organizar treinamentos e avaliações','Acolher dúvidas e sugestões'],
+ where:'Saindo da Recepção, vire à direita no corredor: é a primeira porta à direita.'},
+{id:'producao',nm:'Produção',sh:'Produção',c:'#12897a',ala:'Ala leste',r:[880,20,300,460],l:[1030,250],d:[880,250],w:'e',
+ desc:'O coração da fábrica: aqui são montados e testados os sensores e módulos eletrônicos da InovaTech.',
+ resp:['Montar e testar os produtos','Cumprir o plano diário de produção','Seguir as normas de segurança','Fazer a manutenção preventiva das máquinas'],
+ where:'Ala leste, a maior área do prédio, pelo corredor lateral. EPI obrigatório depois da faixa amarela.'},
+{id:'almox',nm:'Almoxarifado',sh:'Almoxarifado',c:'#8a6236',ala:'Ala leste',r:[880,480,300,280],l:[1030,640],d:[880,620],w:'e',
+ desc:'Armazena e controla materiais, peças, EPIs e suprimentos usados por toda a empresa.',
+ resp:['Receber e conferir mercadorias na doca','Controlar estoque e inventário','Entregar EPIs e materiais de escritório','Abastecer a linha de produção'],
+ where:'Fim do corredor lateral, à direita, ao lado da doca de carga.'}];
+const BY=Object.fromEntries(SET.map(s=>[s.id,s]));
+
+/* ---------- funcionários ---------- */
+const P=[
+['Camila Rocha','Recepcionista','recepcao','f',2100],['Jorge Almeida','Vigilante patrimonial','recepcao','m',2101],
+['Fernanda Lima','Gerente de RH','rh','f',2200],['Rafael Souza','Analista de Treinamento','rh','m',2201],['Bianca Torres','Assistente de Departamento Pessoal','rh','f',2202],
+['Thiago Martins','Coordenador de TI','ti','m',2300],['Larissa Nunes','Analista de Suporte','ti','f',2301],['Diego Fernandes','Desenvolvedor de Sistemas','ti','m',2302],
+['Marcos Pereira','Almoxarife','almox','m',2400],['Aline Costa','Auxiliar de Logística','almox','f',2401],
+['Roberto Silva','Supervisor de Produção','producao','m',2500],['Juliana Matos','Operadora de Máquinas','producao','f',2501],['Paulo Henrique','Técnico de Manutenção','producao','m',2502],
+['Beatriz Carvalho','Engenheira de Produto','engenharia','f',2600],['Gustavo Ribeiro','Projetista','engenharia','m',2601],['Natália Gomes','Engenheira de Qualidade','engenharia','f',2602],
+['Ricardo Mendes','Gerente Financeiro','financeiro','m',2700],['Patrícia Alves','Analista Contábil','financeiro','f',2701],['Vinícius Duarte','Assistente de Contas a Pagar','financeiro','m',2702],
+['Helena Vasconcelos','Diretora-geral','diretoria','f',2800],['André Moreira','Diretor de Operações','diretoria','m',2801],['Sílvia Prado','Secretária Executiva','diretoria','f',2802],
+['Lúcia Ferreira','Cozinheira-chefe','refeitorio','f',2900],['Carlos Eduardo','Auxiliar de Cozinha','refeitorio','m',2901],
+['Sandra Batista','Auxiliar de Limpeza','banheiros','f',2950],['Edson Lopes','Zelador','banheiros','m',2951]
+].map(([n,cg,s,g,ra])=>({n,cg,s,g,ra}));
+const PN=Object.fromEntries(P.map(p=>[p.n.split(' ')[0],p]));
+
+/* ---------- avatar ilustrado ---------- */
+const SK=['#f3c9a5','#e0ac69','#c68642','#8d5524','#f6d7bd'],HC=['#2b1b17','#5a3825','#9c5a2b','#d9a441','#8a8a8a','#141414'];
+const hs=s=>{let h=7;for(const ch of s)h=(h*31+ch.charCodeAt(0))>>>0;return h};
+function Av({p,s=52}){
+ const h=hs(p.n),sk=SK[h%5],hc=HC[(h>>4)%6],c=BY[p.s].c,v=(h>>7)%3;
+ const st=p.g==='f'?['long','bun','curly'][v]:['short','bald','curly'][v];
+ return html`<svg className="av" width=${s} height=${s} viewBox="0 0 64 64" aria-hidden="true">
+  <circle cx="32" cy="32" r="32" fill=${c} opacity=".18"/>
+  ${st==='long'&&html`<path d="M17 30C17 13 47 13 47 30L49 50H15z" fill=${hc}/>`}
+  <path d="M9 66C9 51 20 46 32 46S55 51 55 66z" fill=${c}/>
+  <path d="M27 40h10v8a5 5 0 0 1-10 0z" fill=${sk}/>
+  <circle cx="32" cy="30" r="13" fill=${sk}/>
+  ${st==='short'&&html`<path d="M18.5 29C17 15 47 14 45.5 29C43 22 36 20.5 32 21S21 22 18.5 29z" fill=${hc}/>`}
+  ${(st==='long'||st==='bun')&&html`<path d="M18.5 30C17 14 47 14 45.5 30C42 24 37 20 31 21C26 22 22 25 18.5 30z" fill=${hc}/>`}
+  ${st==='bun'&&html`<circle cx="32" cy="14" r="6.5" fill=${hc}/>`}
+  ${st==='curly'&&html`<g fill=${hc}>${[[20,24],[25,19],[32,17],[39,19],[44,24],[22,29],[42,29]].map(([x,y],i)=>html`<circle key=${i} cx=${x} cy=${y} r="5.5"/>`)}</g>`}
+  ${st==='bald'&&html`<path d="M21 35Q32 49 43 35Q38 41 32 41T21 35z" fill=${hc}/>`}
+  <circle cx="27" cy="31" r="1.7" fill="#1d1d1d"/><circle cx="37" cy="31" r="1.7" fill="#1d1d1d"/>
+  <path d="M28 36q4 3.2 8 0" stroke="#7a3b2e" strokeWidth="1.8" fill="none" strokeLinecap="round"/>
+ </svg>`;
+}
+
+/* ---------- móveis da planta ---------- */
+const R=(x,y,w,h,c='fu',rx=4)=>html`<rect x=${x} y=${y} width=${w} height=${h} rx=${rx} className=${c}/>`;
+const C=(x,y,r=9,c='ch')=>html`<circle cx=${x} cy=${y} r=${r} className=${c}/>`;
+const desk=(x,y,w,h,up)=>html`<g>${R(x,y,w,h)}${R(x+w/2-13,up?y+h-8:y+4,26,4,'mon',1)}${C(x+w/2,up?y-12:y+h+12)}</g>`;
+const tbl=(x,y)=>html`<g>${[[0,-36],[0,36],[-36,0],[36,0]].map(([a,b],i)=>html`<circle key=${i} cx=${x+a} cy=${y+b} r="9" className="ch"/>`)}${C(x,y,24,'fu')}</g>`;
+const FUR={
+diretoria:()=>[desk(45,45,120,44,false),C(212,48,14,'pl'),R(50,195,150,52,'fu',26),...[0,1,2,3].flatMap(i=>[C(73+i*35,183),C(73+i*35,259)])],
+financeiro:()=>[desk(258,40,80,34,false),desk(362,40,80,34,false),desk(258,236,80,34,true),desk(362,236,80,34,true),R(428,186,24,24,'fu',3)],
+ti:()=>[...[0,1,2,3].map(i=>html`<g key=${i}>${R(474+i*40,34,32,52,'rack',3)}${[0,1,2].map(j=>html`<circle key=${j} cx=${482+i*40} cy=${44+j*14} r="2.4" fill=${j?'#8fd3ff':'#4be08a'}/>`)}</g>`),desk(472,220,74,32,true),desk(556,220,74,32,true)],
+engenharia:()=>[desk(654,40,74,32,false),desk(734,40,74,32,false),R(660,200,140,56,'bp'),...[0,1,2,3,4].map(i=>html`<line key=${i} x1=${672+i*28} y1="208" x2=${672+i*28} y2="248" stroke="#cfe3ff" strokeWidth="1.2" opacity=".7"/>`),C(690,188),C(770,188)],
+refeitorio:()=>[tbl(75,470),tbl(205,470),tbl(75,690),tbl(205,690),R(236,520,18,120,'fu',3)],
+banheiros:()=>[html`<line x1="260" y1="580" x2="340" y2="580" className="wall"/>`,...[0,1,2].flatMap(i=>[R(365,415+i*52,40,48,'fu',2),html`<ellipse cx="392" cy=${439+i*52} rx="8" ry="11" className="ch"/>`,R(272,420+i*40,26,22,'fu',8),R(365,600+i*52,40,48,'fu',2),html`<ellipse cx="392" cy=${624+i*52} rx="8" ry="11" className="ch"/>`,R(272,610+i*40,26,22,'fu',8)])],
+recepcao:()=>[html`<path d="M460 640Q515 585 570 640L558 648Q515 602 472 648Z" className="fu"/>`,C(515,600),R(422,640,26,90,'sofa',8),R(582,640,26,90,'sofa',8),C(432,424,13,'pl'),C(598,424,13,'pl'),R(475,724,80,22,'mat',3)],
+rh:()=>[desk(636,470,74,32,false),desk(728,470,74,32,false),tbl(720,690),C(800,420,12,'pl')],
+producao:()=>[R(900,45,268,150,'safe',2),R(905,60,250,30,'conv'),...Array.from({length:17},(_,i)=>html`<line key=${'a'+i} x1=${913+i*14.5} y1="62" x2=${913+i*14.5} y2="88" stroke="#5c6b7c" strokeWidth="1.5"/>`),...[0,1,2].map(i=>html`<g key=${'m'+i}>${R(915+i*85,115,60,60,'mach',6)}${C(945+i*85,145,14,'conv')}</g>`),
+ R(900,305,268,145,'safe',2),...[0,1,2].map(i=>html`<g key=${'n'+i}>${R(915+i*85,318,60,60,'mach',6)}${C(945+i*85,348,14,'conv')}</g>`),R(905,400,250,30,'conv'),...Array.from({length:17},(_,i)=>html`<line key=${'b'+i} x1=${913+i*14.5} y1="402" x2=${913+i*14.5} y2="428" stroke="#5c6b7c" strokeWidth="1.5"/>`)],
+almox:()=>[R(905,505,250,24,'rack',3),R(905,550,250,24,'rack',3),...[0,1,2,3,4,5,6,7].flatMap(i=>[R(912+i*30,508,22,18,'box2',2),R(912+i*30,553,22,18,'box2',2)]),...[0,1,2,3].map(i=>html`<g key=${'p'+i}>${R(905+i*62,700,48,40,'box2',3)}<path d=${`M${905+i*62} 700l48 40M${953+i*62} 700l-48 40`} stroke="#8f6a3e" strokeWidth="1.2"/></g>`)]};
+
+/* ---------- portas e rotas ---------- */
+function Door({s}){
+ const [x,y]=s.d,W=40;
+ if(s.id==='recepcao')return html`<rect x=${x-55} y=${y-8} width="110" height="16" fill="var(--corr)"/>`;
+ if(s.w==='e')return html`<g><rect x=${x-8} y=${y-W/2} width="16" height=${W} fill="var(--corr)"/><path className="door" d=${`M${x} ${y-W/2}L${x+W} ${y-W/2}A${W} ${W} 0 0 1 ${x} ${y+W/2}`}/></g>`;
+ const dir=s.w==='n'?-1:1,x0=x-W/2;
+ return html`<g><rect x=${x0} y=${y-8} width=${W} height="16" fill="var(--corr)"/><path className="door" d=${`M${x0} ${y}L${x0} ${y+dir*W}A${W} ${W} 0 0 ${dir<0?1:0} ${x0+W} ${y}`}/></g>`;
+}
+function route(s){
+ const [dx,dy]=s.d,p=[[515,745]];
+ if(s.id==='recepcao')return 'M515 745L515 560';
+ p.push([515,360]);
+ if(s.w==='e')p.push([850,360],[850,dy],[dx+44,dy]);
+ else p.push([dx,360],[dx,dy+(s.w==='n'?-44:44)]);
+ return 'M'+p.map(q=>q.join(' ')).join('L');
+}
+
+/* ---------- planta baixa ---------- */
+function Plan({sel,onSel,mini}){
+ const act=!mini&&onSel;
+ const key=(e,id)=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();onSel(id)}};
+ const lw=s=>54+s.sh.length*11.6;
+ return html`<svg viewBox="0 0 1200 800" role=${mini?'img':'group'} aria-label="Planta baixa do prédio da InovaTech">
+  <rect x="20" y="20" width="1160" height="740" fill="var(--corr)"/>
+  ${SET.map(s=>{const [x,y,w,h]=s.r,on=sel===s.id;
+   return html`<g key=${s.id} className=${(act?'room ':'')+(sel&&!on&&!mini?'dim':'')} onClick=${act?()=>onSel(s.id):undefined} onKeyDown=${act?e=>key(e,s.id):undefined} tabIndex=${act?0:undefined} role=${act?'button':undefined} aria-label=${act?s.nm:undefined} aria-pressed=${act?on:undefined}>
+    <rect className="fl" x=${x} y=${y} width=${w} height=${h} style=${{fill:`color-mix(in srgb, ${s.c} ${on?34:16}%, var(--floor))`}}/>
+    ${FUR[s.id]().map((f,i)=>html`<${Fragment} key=${i}>${f}<//>`)}
+    <rect className="wall" x=${x} y=${y} width=${w} height=${h}/>
+    ${on&&html`<rect x=${x+6} y=${y+6} width=${w-12} height=${h-12} fill="none" stroke=${s.c} strokeWidth="4" rx="4"/>`}
+   </g>`;})}
+  <rect x="20" y="20" width="1160" height="740" fill="none" stroke="var(--wall)" strokeWidth="12"/>
+  ${SET.map(s=>html`<${Door} key=${s.id} s=${s}/>`)}
+  <rect x="465" y="752" width="100" height="16" fill="var(--floor)"/>
+  <path className="door" d="M465 760L465 712A48 48 0 0 1 513 760M565 760L565 712A48 48 0 0 0 517 760"/>
+  <rect x="1172" y="590" width="16" height="60" fill="var(--floor)"/>
+  ${[0,1,2,3].map(i=>html`<line key=${i} x1="1188" y1=${594+i*15} x2="1198" y2=${600+i*15} stroke="#f2b705" strokeWidth="3"/>`)}
+  ${C(42,342,12,'pl')}${C(858,42,12,'pl')}${C(858,738,12,'pl')}
+  <text x="300" y="393" className="small">Corredor principal</text>
+  <text x="851" y="700" className="small" transform="rotate(-90 851 560)">Corredor lateral</text>
+  ${!mini&&sel&&html`<g key=${sel}><path className="route" d=${route(BY[sel])}/><circle className="mover" r="9" fill="var(--pink)" stroke="#fff" strokeWidth="3"><animateMotion dur="3s" repeatCount="indefinite" path=${route(BY[sel])}/></circle></g>`}
+  <circle className="pulse" cx="515" cy="745" r="10"/>
+  <circle cx="515" cy="745" r="9" fill="var(--pink)" stroke="#fff" strokeWidth="3"/>
+  <g transform="translate(515 708)"><rect x="-76" y="-17" width="152" height="32" rx="16" fill="var(--navy)"/><text y="6" textAnchor="middle" fill="#fff" fontSize="17" fontWeight="700">Você está aqui</text></g>
+  ${SET.map(s=>{const on=sel===s.id,W=lw(s),[lx,ly]=s.l;
+   return html`<g key=${s.id} className=${'lbl'+(on?' on':'')} transform=${`translate(${lx} ${ly})`} onClick=${act?()=>onSel(s.id):undefined} style=${{cursor:act?'pointer':'default'}}>
+    <rect x=${-W/2} y="-20" width=${W} height="40" rx="20" fill=${on?s.c:'var(--pill)'} stroke=${s.c} strokeWidth="2"/>
+    <circle cx=${-W/2+20} r="14" fill=${on?'#ffffff40':s.c}/>
+    <g transform=${`translate(${-W/2+11} -9) scale(.75)`}><path d=${IC[s.id]} fill="none" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"/></g>
+    <text x=${-W/2+41} y="7">${s.sh}</text></g>`;})}
+  <text x="515" y="792" textAnchor="middle" className="small">Entrada principal</text>
+  <text x="1180" y="792" textAnchor="end" className="small">Doca de carga ↗</text>
+  <g transform="translate(20 784)"><line x1="0" y1="0" x2="100" y2="0" stroke="var(--mut)" strokeWidth="3"/><line x1="0" y1="-5" x2="0" y2="5" stroke="var(--mut)" strokeWidth="2"/><line x1="100" y1="-5" x2="100" y2="5" stroke="var(--mut)" strokeWidth="2"/><text x="110" y="5" className="small">5 m</text></g>
+ </svg>`;
+}
+
+/* ---------- painel do setor ---------- */
+function Panel({s,onClose}){
+ const ppl=P.filter(p=>p.s===s.id);
+ return html`<aside className="panel" key=${s.id} style=${{'--c':s.c}} aria-live="polite">
+  <div className="ph"><div className="ic"><${Ico} n=${s.id} s=${26}/></div>
+   <h2>${s.nm}</h2><small>${s.ala} · ${ppl.length} ${ppl.length>1?'pessoas':'pessoa'} · ramais ${ppl[0].ra}–${ppl[ppl.length-1].ra}</small></div>
+  <div className="pb">
+   <p>${s.desc}</p>
+   <h3>Principais responsabilidades</h3>
+   <ul className="resp">${s.resp.map(r=>html`<li key=${r}><${Ico} n="check" s=${18} w=${2.6}/><span>${r}</span></li>`)}</ul>
+   <h3>Quem trabalha aqui</h3>
+   <div className="ppl">${ppl.map(p=>html`<div className="per" key=${p.n}><${Av} p=${p} s=${46}/><div><b>${p.n}</b><small>${p.cg}</small></div><em>ramal ${p.ra}</em></div>`)}</div>
+   <h3>Como chegar</h3>
+   <div className="way"><${Ico} n="pin"/><span>${s.where}</span></div>
+  </div></aside>`;
+}
+
+/* ---------- telas ---------- */
+const DIA=[['08:00','Chegada na Recepção','Retire o seu crachá com a Camila.','recepcao'],['08:30','Boas-vindas no RH','A Fernanda apresenta benefícios e políticas.','rh'],['10:00','Acessos na TI','A Larissa entrega notebook, e-mail e senhas.','ti'],['11:30','Almoço no Refeitório','Por conta da casa no primeiro dia.','refeitorio'],['13:30','Tour pela fábrica','O Roberto mostra a Produção e as regras de segurança.','producao'],['15:30','EPI no Almoxarifado','O Marcos entrega seus equipamentos de proteção.','almox']];
+const TAREFAS=['Retirar o crachá','Assinar o contrato e entregar documentos','Receber notebook e acessos','Fazer o treinamento de segurança','Conhecer a equipe do seu setor','Almoçar com o seu padrinho de integração'];
+
+function Home({go}){
+ const [done,setDone]=useState([true,true,false,false,false,false]);
+ const n=done.filter(Boolean).length;
+ return html`<div className="view">
+  <section className="hero"><div className="wrap hgrid">
+   <div><div className="hello">Olá, Lucas!</div>
+    <h1>Bem-vindo à <strong>InovaTech</strong></h1>
+    <p>Sua integração começa aqui. O Integra+ mostra onde fica cada setor, quem trabalha em cada um e o que fazer nos primeiros dias. Comece pelo mapa da empresa.</p>
+    <div className="tools"><button className="btn p" onClick=${()=>go('mapa')}><${Ico} n="map"/>Explorar o mapa</button><button className="btn g" onClick=${()=>go('equipe')}>Conhecer a equipe</button></div>
+    <div className="facts"><div><b>10</b>setores</div><div><b>${P.length}</b>colegas no mapa</div><div><b>2011</b>fundação</div></div>
+   </div>
+   <button className="prev" onClick=${()=>go('mapa')} aria-label="Abrir o mapa da empresa"><${Plan} mini=${true}/><span>Abrir mapa interativo →</span></button>
+  </div></section>
+  <section className="band"><div className="wrap two">
+   <div><h2 className="h2">Seu primeiro dia</h2><p className="sub">Segunda-feira. Toque em uma etapa para ver o local no mapa.</p>
+    <ul className="sched">${DIA.map(([t,a,b,s])=>html`<li key=${t}><button onClick=${()=>go('mapa',s)}><time>${t}</time><i className="dot" style=${{background:BY[s].c}}></i><span><strong>${a}</strong><small>${b}</small></span><em>${BY[s].sh} →</em></button></li>`)}</ul></div>
+   <div className="card"><h2 className="h2" style=${{fontSize:'24px'}}>Sua integração</h2>
+    <p className="sub" style=${{margin:0}}>${n} de ${TAREFAS.length} etapas concluídas</p>
+    <div className="prog"><i style=${{width:(n/TAREFAS.length*100)+'%'}}></i></div>
+    ${TAREFAS.map((t,i)=>html`<button key=${t} className=${'chk'+(done[i]?' on':'')} aria-pressed=${done[i]} onClick=${()=>setDone(d=>d.map((v,j)=>j===i?!v:v))}><span className="box">${done[i]&&html`<${Ico} n="check" s=${16} w=${3}/>`}</span><span>${t}</span></button>`)}
+   </div>
+  </div></section>
+ </div>`;
+}
+
+function MapView({sel,setSel}){
+ const s=BY[sel];
+ return html`<div className="view band"><div className="wrap">
+  <div className="maphead"><div><h1 className="h2" style=${{fontSize:'clamp(30px,3.6vw,42px)'}}>Mapa da InovaTech</h1><p className="sub" style=${{margin:0}}>Térreo · clique em uma sala para ver o setor e a rota a partir da entrada.</p></div></div>
+  <div className="mapgrid">
+   <div><div className="mapbox"><${Plan} sel=${sel} onSel=${setSel}/></div>
+    <p className="hint">No celular, arraste a planta para os lados.</p>
+    <div className="chips">${SET.map(x=>html`<button key=${x.id} className="chip" style=${{'--c':x.c}} aria-pressed=${sel===x.id} onClick=${()=>setSel(x.id)}><i style=${{background:x.c}}><${Ico} n=${x.id} s=${13} w=${2.6}/></i>${x.sh}</button>`)}</div></div>
+   <${Panel} s=${s}/>
+  </div></div></div>`;
+}
+
+function Team({go}){
+ const [q,setQ]=useState(''),[f,setF]=useState('');
+ const norm=t=>t.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+ const list=P.filter(p=>(!f||p.s===f)&&norm(p.n+' '+p.cg+' '+BY[p.s].nm).includes(norm(q)));
+ return html`<div className="view band"><div className="wrap">
+  <h1 className="h2" style=${{fontSize:'clamp(30px,3.6vw,42px)'}}>Equipe</h1>
+  <p className="sub">Conheça quem você vai encontrar pelos corredores. Toque em uma pessoa para ver onde ela trabalha.</p>
+  <div className="tools"><input type="search" id="busca" placeholder="Buscar por nome, cargo ou setor" value=${q} onInput=${e=>setQ(e.target.value)} aria-label="Buscar funcionário"/></div>
+  <div className="chips"><button className="chip" style=${{'--c':'#0a2540'}} aria-pressed=${!f} onClick=${()=>setF('')}>Todos</button>${SET.map(x=>html`<button key=${x.id} className="chip" style=${{'--c':x.c}} aria-pressed=${f===x.id} onClick=${()=>setF(f===x.id?'':x.id)}><i style=${{background:x.c}}><${Ico} n=${x.id} s=${13} w=${2.6}/></i>${x.sh}</button>`)}</div>
+  ${list.length?html`<div className="grid">${list.map(p=>html`<button key=${p.n} className="emp" style=${{'--c':BY[p.s].c}} onClick=${()=>go('mapa',p.s)}>
+   <div className="top"><${Av} p=${p} s=${64}/><div><b>${p.n}</b><small>${p.cg}</small></div></div>
+   <span className="tag"><${Ico} n=${p.s} s=${14} w=${2.4}/>${BY[p.s].nm}</span>
+   <small style=${{color:'var(--mut)'}}>Ramal ${p.ra} · ver no mapa →</small></button>`)}</div>`
+  :html`<p className="empty">Ninguém encontrado para “${q}”. Tente outro nome ou setor.</p>`}
+ </div></div>`;
+}
+
+const QUEM=[['Crachá e acesso ao prédio','Camila'],['Benefícios, férias e holerite','Bianca'],['Treinamentos e integração','Rafael'],['Senha, e-mail e computador','Larissa'],['EPI e materiais de escritório','Marcos'],['Reembolso de despesas','Vinícius'],['Segurança na fábrica','Roberto'],['Dúvidas sobre os produtos','Beatriz']];
+function Guide({go}){
+ const alas=['Ala norte','Ala sul','Ala leste'];
+ return html`<div className="view band"><div className="wrap">
+  <h1 className="h2" style=${{fontSize:'clamp(30px,3.6vw,42px)'}}>Guia rápido</h1>
+  <p className="sub">O essencial para as suas primeiras semanas na InovaTech.</p>
+  <div className="two">
+   <div className="card"><h2 className="h2" style=${{fontSize:'24px',marginBottom:'14px'}}>Onde encontrar cada setor</h2>
+    ${alas.map(a=>html`<div className="ala" key=${a}><h3>${a}</h3>${SET.filter(s=>s.ala===a).map(s=>html`<div className="where" key=${s.id}><i style=${{background:s.c}}></i><p><b>${s.nm}</b>${s.where}</p><button className="btn s" onClick=${()=>go('mapa',s.id)}>No mapa</button></div>`)}</div>`)}
+   </div>
+   <div style=${{display:'grid',gap:'20px',alignContent:'start'}}>
+    <div className="card"><h2 className="h2" style=${{fontSize:'24px',marginBottom:'10px'}}>Quem procurar</h2>
+     ${QUEM.map(([t,n])=>{const p=PN[n];return html`<div className="who" key=${t}><span>${t}</span><div><span><b>${p.n}</b>${BY[p.s].sh} · ${p.ra}</span><${Av} p=${p} s=${40}/></div></div>`})}</div>
+    <div className="card"><h2 className="h2" style=${{fontSize:'24px'}}>Perguntas frequentes</h2>
+     <details><summary>Preciso trazer algo no primeiro dia?</summary><p>Documento com foto, carteira de trabalho digital e dados bancários. O resto o RH entrega.</p></details>
+     <details><summary>Posso almoçar fora?</summary><p>Pode. O intervalo é de 1 hora, entre 11h30 e 13h30. Registre a saída no ponto.</p></details>
+     <details><summary>Onde estaciono?</summary><p>No estacionamento frontal, vagas cinza. Vagas amarelas são de visitantes.</p></details>
+     <details><summary>Quem é o meu padrinho de integração?</summary><p>Uma pessoa do seu setor indicada pelo RH. Você a conhece no primeiro dia.</p></details>
+    </div>
+   </div>
+  </div>
+  <h2 className="h2" style=${{marginTop:'40px',marginBottom:'16px'}}>Sobre a InovaTech</h2>
+  <div className="infos">
+   <div className="card info"><h3><${Ico} n="target"/>Quem somos</h3><p>Fabricante de sensores e módulos eletrônicos para a indústria, fundada em 2011, com 180 colaboradores.</p></div>
+   <div className="card info"><h3><${Ico} n="clock"/>Horário</h3><p>Segunda a sexta, das 8h às 17h48. Produção em dois turnos: 6h–14h20 e 14h20–22h40.</p></div>
+   <div className="card info"><h3><${Ico} n="pin"/>Endereço</h3><p>Rua das Inovações, 1200 · Distrito Industrial. Portaria aberta a partir das 7h30.</p></div>
+   <div className="card info"><h3><${Ico} n="wifi"/>Wi-Fi</h3><p>Rede InovaTech-Colab. Login e senha são os mesmos do seu e-mail, liberados pela TI.</p></div>
+   <div className="card info"><h3><${Ico} n="alert"/>Emergência</h3><p>Ramal 2000. Ponto de encontro: estacionamento frontal. Siga as setas verdes no corredor.</p></div>
+   <div className="card info"><h3><${Ico} n="star"/>Nossos valores</h3><div className="vals"><span>Segurança em 1º lugar</span><span>Colaboração</span><span>Inovação</span><span>Respeito</span><span>Qualidade</span></div></div>
+  </div>
+ </div></div>`;
+}
+
+/* ---------- app ---------- */
+const VIEWS=[['inicio','Início'],['mapa','Mapa da empresa'],['equipe','Equipe'],['guia','Guia rápido']];
+const cur=()=>{const h=location.hash.slice(1);return VIEWS.some(v=>v[0]===h)?h:'inicio'};
+function App(){
+ const [view,setView]=useState(cur()),[sel,setSel]=useState('rh');
+ useEffect(()=>{const f=()=>{setView(cur());window.scrollTo(0,0)};addEventListener('hashchange',f);return()=>removeEventListener('hashchange',f)},[]);
+ const go=(v,s)=>{if(s)setSel(s);if(cur()!==v){location.hash=v}else{setView(v);window.scrollTo(0,0)}};
+ return html`<${Fragment}>
+  <header><div className="wrap hd">
+   <button className="logo" onClick=${()=>go('inicio')} aria-label="Integra+, ir para o início">
+    <svg width="36" height="36" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#ff5c8a"/><circle cx="13" cy="18" r="7" fill="none" stroke="#fff" strokeWidth="3"/><circle cx="23" cy="18" r="7" fill="none" stroke="#8fd3ff" strokeWidth="3"/></svg>
+    <span>Integra<b>+</b></span></button>
+   <nav aria-label="Principal">${VIEWS.map(([k,t])=>html`<button key=${k} aria-current=${view===k?'page':undefined} onClick=${()=>go(k)}>${t}</button>`)}</nav>
+   <div className="co"><i>IT</i><span>InovaTech</span></div>
+  </div></header>
+  <main key=${view}>
+   ${view==='inicio'&&html`<${Home} go=${go}/>`}
+   ${view==='mapa'&&html`<${MapView} sel=${sel} setSel=${setSel}/>`}
+   ${view==='equipe'&&html`<${Team} go=${go}/>`}
+   ${view==='guia'&&html`<${Guide} go=${go}/>`}
+  </main>
+  <footer><div className="wrap"><span>Integra+ · integração de novos colaboradores</span><span>Protótipo de demonstração. Empresa, pessoas e dados são fictícios.</span></div></footer>
+ <//>`;
+}
+ReactDOM.createRoot(document.getElementById('root')).render(html`<${App}/>`);
+}
+</script>
+</body>
+</html>
